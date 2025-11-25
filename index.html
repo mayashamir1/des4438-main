@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Image with Invisible Clickable Areas</title>
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            h1 {
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+                font-size: 24px;
+                font-style: normal;
+                font-variant: normal;
+                font-weight: 700;
+                line-height: 26.4px;
+            }
+
+            h3 {
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+                font-size: 14px;
+                font-style: normal;
+                font-variant: normal;
+                font-weight: 700;
+                line-height: 15.4px;
+            }
+
+            p {
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+                font-size: 14px;
+                font-style: normal;
+                font-variant: normal;
+                font-weight: 400;
+                line-height: 20px;
+            }
+
+            blockquote {
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+                font-size: 21px;
+                font-style: normal;
+                font-variant: normal;
+                font-weight: 400;
+                line-height: 30px;
+            }
+
+            pre {
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+                font-size: 13px;
+                font-style: normal;
+                font-variant: normal;
+                font-weight: 400;
+                line-height: 18.5714px;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                font-family: Arial, sans-serif;
+                background: #ffffff;
+                color: #000000;
+                display: flex;
+                justify-content: center;
+                align-items: flex-start;
+                min-height: 100vh;
+            }
+
+            .wrapper {
+                margin-top: 80px;
+            }
+
+            h1 {
+                font-size: 1.25rem;
+                margin-bottom: 0.75rem;
+            }
+
+            p.hint {
+                font-size: 0.9rem;
+                color: #9ca3af;
+                margin-bottom: 1rem;
+            }
+
+            .image-container {
+                position: relative;
+                display: inline-block;
+                max-width: 100%;
+            }
+
+            .image-container img {
+                display: block;
+                max-width: 100%;
+                height: auto;
+            }
+
+            .hotspot {
+                position: absolute;
+                background: transparent;
+                border: none;
+                z-index: 10;
+                padding: 0;
+                margin: 0;
+                cursor: pointer;
+                outline: none;
+            }
+
+            .hotspot.highlighted {
+                background: rgba(255, 255, 255, 0.45);
+            }
+
+            .hotspot:focus-visible {
+                outline: 2px solid #facc15;
+                outline-offset: 2px;
+            }
+            a {
+                color: white;
+                text-decoration: underline;
+            }
+
+            .modal-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, 0.75);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 50;
+            }
+
+            .hidden {
+                display: none;
+            }
+
+            .modal {
+                background: #ffffff;
+                color: #000000;
+                border-radius: 0.5rem;
+                padding: 2rem;
+                width: 66vw;
+                max-width: 66vw;
+                max-height: 80vh;
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+                border: 1px solid #dddddd;
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+            }
+
+            .modal-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.75rem;
+            }
+
+            .modal-title {
+                font-size: 1.05rem;
+                font-weight: 600;
+            }
+
+            .modal-close {
+                border: none;
+                background: transparent;
+                color: #9ca3af;
+                font-size: 1.25rem;
+                cursor: pointer;
+                padding: 0;
+                line-height: 1;
+            }
+
+            .modal-close:hover {
+                color: #e5e7eb;
+            }
+
+            .modal-body {
+                font-size: 0.95rem;
+                color: #000000;
+                overflow-y: auto;
+                flex: 1 1 auto;
+                margin-right: -0.5rem;
+                padding-right: 0.5rem;
+            }
+
+            .modal-footer {
+                text-align: right;
+                margin-top: 1rem;
+            }
+
+            .btn {
+                border-radius: 999px;
+                border: none;
+                padding: 0.4rem 0.9rem;
+                font-size: 0.9rem;
+                cursor: pointer;
+                background: #38bdf8;
+                color: #020617;
+                font-weight: 500;
+            }
+
+            .btn:hover {
+                filter: brightness(1.1);
+            }
+
+            /* intro camo text (commented out per instructions)
+            .about-btn {
+                position: absolute;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: transparent;
+                color: #000000;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 0.5rem;
+                font-size: 0.95rem;
+                cursor: pointer;
+                z-index: 100;
+            }
+
+            .about-btn h1 {
+                font-size: 4rem;
+                line-height: 1.05;
+                margin: 0;
+                background: url("camo.jpg");
+                background-repeat: repeat;
+                background-size: 1000px;
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+                color: transparent;
+            }
+
+            .about-btn:hover {
+            }
+            */
+
+            .camo-header {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 100;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 16px 24px;
+                background: url("camo.jpg");
+                background-size: cover;
+                background-repeat: repeat;
+                color: #ffffff;
+                font-family: Futura, "Trebuchet MS", Arial, sans-serif;
+            }
+
+            .camo-header-left,
+            .camo-header-center,
+            .camo-header-right {
+                font-size: 1.1rem;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+
+            .camo-header-center {
+                flex: 1;
+                text-align: center;
+            }
+
+            .camo-header-right {
+                text-align: right;
+            }
+
+            .about-link {
+                text-decoration: underline;
+                cursor: pointer;
+            }
+        </style>
+    </head>
+    <body>
+        <header class="camo-header">
+            <div class="camo-header-left">Maya Shamir</div>
+            <div class="camo-header-center">DES 4438</div>
+            <div class="camo-header-right">
+                <a class="about-link" href="about.html">about</a>
+            </div>
+        </header>
+
+        <div class="wrapper">
+            <!-- intro camo text (commented out per instructions)
+            <button id="aboutBtn" class="about-btn">
+                <h1>intro</h1>
+            </button>
+            -->
+            <div class="image-container" id="imageContainer">
+                <img id="mainImage" alt="Interactive background" />
+            </div>
+        </div>
+
+        <div
+            id="modalOverlay"
+            class="modal-overlay hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modalTitle"
+        >
+            <div class="modal">
+                <div class="modal-header">
+                    <div id="modalTitle" class="modal-title">Region Info</div>
+                    <button
+                        class="modal-close"
+                        aria-label="Close modal"
+                        id="modalCloseBtn"
+                    >
+                        &times;
+                    </button>
+                </div>
+                <div id="modalBody" class="modal-body">
+                    <img
+                        id="modalTopImage"
+                        src="blinds draft.png"
+                        alt="modal image"
+                        style="width: 100%; height: auto; margin-bottom: 1rem"
+                    />
+                    <p
+                        id="modalText"
+                        style="
+                            font-size: 1rem;
+                            line-height: 1.5;
+                            color: #000000;
+                            margin-bottom: 1rem;
+                        "
+                    ></p>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const IMAGE_URL = "blinds draft.png";
+
+            const HOTSPOTS = [
+                {
+                    id: "box1",
+                    label: "Top Left Area",
+                    description: "You clicked the top-left region.",
+                    x: 850,
+                    y: 1100,
+                    width: 250,
+                    height: 250,
+                },
+                {
+                    id: "box2",
+                    label: "Center Area",
+                    description:
+                        "You clicked the center-ish part of the image.",
+                    x: 500,
+                    y: 1270,
+                    width: 160,
+                    height: 150,
+                },
+                {
+                    id: "box3",
+                    label: "Bottom Right Area",
+                    description:
+                        "You found the hotspot in the lower-right corner. You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner. You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right cornerYou found the hotspot in the lower-right corner. You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right cornerYou found the hotspot in the lower-right corner. You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner.You found the hotspot in the lower-right corner",
+                    x: 10,
+                    y: 1250,
+                    width: 150,
+                    height: 210,
+                },
+                {
+                    id: "box4",
+                    label: "Top Left Area",
+                    description: "You clicked the top-left region.",
+                    x: 1550,
+                    y: 1125,
+                    width: 125,
+                    height: 225,
+                },
+                {
+                    id: "box5",
+                    label: "Center Area",
+                    description:
+                        "This hotspot is in the center-ish part of the image.",
+                    x: 3700,
+                    y: 1150,
+                    width: 300,
+                    height: 250,
+                },
+                {
+                    id: "box6",
+                    label: "Bottom Right Area",
+                    description:
+                        "You found the hotspot in the lower-right corner.",
+                    x: 4150,
+                    y: 1175,
+                    width: 200,
+                    height: 275,
+                },
+            ];
+
+            const image = document.getElementById("mainImage");
+            const container = document.getElementById("imageContainer");
+
+            const modalOverlay = document.getElementById("modalOverlay");
+            const modalBody = document.getElementById("modalBody");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalCloseBtn = document.getElementById("modalCloseBtn");
+            const aboutLink = document.querySelector(".about-link");
+
+            let hotspotElements = [];
+            let naturalWidth = 0;
+            let naturalHeight = 0;
+
+            image.src = IMAGE_URL;
+
+            image.addEventListener("load", () => {
+                naturalWidth = image.naturalWidth;
+                naturalHeight = image.naturalHeight;
+                createHotspots();
+            });
+
+            window.addEventListener("resize", () => {
+                positionHotspots();
+            });
+
+            function createHotspots() {
+                HOTSPOTS.forEach((hs) => {
+                    const btn = document.createElement("button");
+                    btn.className = "hotspot";
+                    btn.type = "button";
+                    btn.setAttribute("aria-label", hs.label || hs.id);
+                    btn.dataset.id = hs.id;
+
+                    btn.addEventListener("click", () => {
+                        openModal(hs);
+                    });
+
+                    container.appendChild(btn);
+                });
+
+                hotspotElements = Array.from(
+                    container.querySelectorAll(".hotspot")
+                );
+
+                positionHotspots();
+            }
+
+            function positionHotspots() {
+                if (!naturalWidth || !naturalHeight) return;
+
+                const currentWidth = image.clientWidth;
+                const scale = currentWidth / naturalWidth;
+
+                HOTSPOTS.forEach((hs) => {
+                    const btn = container.querySelector(
+                        `.hotspot[data-id="${hs.id}"]`
+                    );
+                    if (!btn) return;
+
+                    const left = hs.x * scale;
+                    const top = hs.y * scale;
+                    const width = hs.width * scale;
+                    const height = hs.height * scale;
+
+                    btn.style.left = `${left}px`;
+                    btn.style.top = `${top}px`;
+                    btn.style.width = `${width}px`;
+                    btn.style.height = `${height}px`;
+                });
+            }
+
+            container.addEventListener("mousemove", (event) => {
+                if (!hotspotElements.length) return;
+
+                const mouseX = event.clientX;
+                const mouseY = event.clientY;
+                const threshold = 50;
+
+                hotspotElements.forEach((btn) => {
+                    const rect = btn.getBoundingClientRect();
+
+                    const dx =
+                        mouseX < rect.left
+                            ? rect.left - mouseX
+                            : mouseX > rect.right
+                            ? mouseX - rect.right
+                            : 0;
+                    const dy =
+                        mouseY < rect.top
+                            ? rect.top - mouseY
+                            : mouseY > rect.bottom
+                            ? mouseY - rect.bottom
+                            : 0;
+
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance <= threshold) {
+                        btn.classList.add("highlighted");
+                    } else {
+                        btn.classList.remove("highlighted");
+                    }
+                });
+            });
+
+            container.addEventListener("mouseleave", () => {
+                hotspotElements.forEach((btn) =>
+                    btn.classList.remove("highlighted")
+                );
+            });
+
+            function openModal(hotspot) {
+                modalTitle.textContent = hotspot.label || "Region Info";
+                modalBody.scrollTop = 0;
+                document.getElementById("modalText").textContent =
+                    hotspot.description || `You clicked ${hotspot.id}.`;
+                modalOverlay.classList.remove("hidden");
+            }
+
+            function closeModal() {
+                modalOverlay.classList.add("hidden");
+            }
+
+            modalCloseBtn.addEventListener("click", closeModal);
+
+            modalOverlay.addEventListener("click", (event) => {
+                if (event.target === modalOverlay) {
+                    closeModal();
+                }
+            });
+
+            window.addEventListener("keydown", (event) => {
+                if (
+                    event.key === "Escape" &&
+                    !modalOverlay.classList.contains("hidden")
+                ) {
+                    closeModal();
+                }
+            });
+
+            /* intro camo text JS (commented out per instructions)
+            const aboutBtn = document.getElementById("aboutBtn");
+            if (aboutBtn) {
+                aboutBtn.addEventListener("click", () => {
+                    openModal({
+                        label: "About This Project",
+                        description:
+                            "This is an interactive image with invisible, proximity-sensitive hotspots. Hover near highlighted regions to explore details; click to reveal modal-based information."
+                    });
+                });
+            }
+            */
+        </script>
+    </body>
+</html>
